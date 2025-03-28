@@ -1,6 +1,7 @@
 package main
 
 import (
+	//"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -11,61 +12,36 @@ import (
 	"strings"
 )
 
+type Car struct {
+	ID             int               `json:"id"`
+	Name           string            `json:"name"`
+	ManufacturerID int               `json:"manufacturerId"`
+	Year           int               `json:"year"`
+	Image          string            `json:"image"`
+	Specifications map[string]string `json:"specifications"`
+}
+
 func main() {
 	// 1. Start API server
 	startAPIServer()
 
-	// 2. Configure routes
-	http.Handle("/", loggingMiddleware(http.FileServer(http.Dir("./frontend"))))
+	// 2. Setup routes
+	http.Handle("/", http.FileServer(http.Dir("./frontend")))
 	http.Handle("/images/", http.StripPrefix("/images/",
 		http.FileServer(http.Dir(filepath.Join("api", "img")))))
 
-	// Frontend routes
-	http.HandleFunc("/model/", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, filepath.Join("frontend", "model.html"))
-	})
+	// 3. API endpoints
+	http.HandleFunc("/api/models", getAllModels)
+	http.HandleFunc("/api/models/", getModelByID)
+	
+	// 4. Frontend routes
+	http.HandleFunc("/cars", serveCarsPage)
+	http.HandleFunc("/car/", serveCarPage)
 
-	// API endpoints
-	http.HandleFunc("/api/models", handleAllModels)
-	http.HandleFunc("/api/models/", handleSingleModel)
-	http.HandleFunc("/api/manufacturers", handleAllManufacturers)
-	http.HandleFunc("/api/manufacturers/", handleSingleManufacturer)
-	http.HandleFunc("/api/categories", handleAllCategories)
-	http.HandleFunc("/api/categories/", handleSingleCategory)
-
-	log.Println("Server running on :8080")
+	log.Println("Server running on port 8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
 
-// Route handlers
-func handleAllModels(w http.ResponseWriter, r *http.Request) {
-	proxyRequest(w, "http://localhost:3000/api/models")
-}
-
-func handleSingleModel(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/api/models/")
-	proxyRequest(w, fmt.Sprintf("http://localhost:3000/api/models/%s", id))
-}
-
-func handleAllManufacturers(w http.ResponseWriter, r *http.Request) {
-	proxyRequest(w, "http://localhost:3000/api/manufacturers")
-}
-
-func handleSingleManufacturer(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/api/manufacturers/")
-	proxyRequest(w, fmt.Sprintf("http://localhost:3000/api/manufacturers/%s", id))
-}
-
-func handleAllCategories(w http.ResponseWriter, r *http.Request) {
-	proxyRequest(w, "http://localhost:3000/api/categories")
-}
-
-func handleSingleCategory(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/api/categories/")
-	proxyRequest(w, fmt.Sprintf("http://localhost:3000/api/categories/%s", id))
-}
-
-// Helper functions
 func startAPIServer() {
 	cmd := exec.Command("make", "run")
 	cmd.Dir = "./api"
@@ -75,7 +51,7 @@ func startAPIServer() {
 	if err := cmd.Start(); err != nil {
 		log.Fatalf("Failed to start API server: %v", err)
 	}
-	log.Println("API server started on :3000")
+	log.Println("API server running on port 3000")
 
 	go func() {
 		if err := cmd.Wait(); err != nil {
@@ -84,29 +60,31 @@ func startAPIServer() {
 	}()
 }
 
+func getAllModels(w http.ResponseWriter, r *http.Request) {
+	proxyRequest(w, "http://localhost:3000/api/models")
+}
+
+func getModelByID(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimPrefix(r.URL.Path, "/api/models/")
+	proxyRequest(w, fmt.Sprintf("http://localhost:3000/api/models/%s", id))
+}
+
+func serveCarsPage(w http.ResponseWriter, r *http.Request) {
+	http.ServeFile(w, r, filepath.Join("frontend", "index.html"))
+}
+
+func serveCarPage(w http.ResponseWriter, r *http.Request) {
+	http.ServeFile(w, r, filepath.Join("frontend", "car.html"))
+}
+
 func proxyRequest(w http.ResponseWriter, targetURL string) {
 	resp, err := http.Get(targetURL)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("Gateway error: %v", err), http.StatusBadGateway)
+		http.Error(w, fmt.Sprintf("API connection error: %v", err), http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
 
-	copyHeader(w.Header(), resp.Header)
-	w.WriteHeader(resp.StatusCode)
+	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
 	io.Copy(w, resp.Body)
-}
-
-func copyHeader(dst, src http.Header) {
-	for k, vv := range src {
-		for _, v := range vv {
-			dst.Add(k, v)
-		}
-	}
-}
-func loggingMiddleware(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        log.Printf("Incoming request: %s %s", r.Method, r.URL.Path)
-        next.ServeHTTP(w, r)
-    })
 }
