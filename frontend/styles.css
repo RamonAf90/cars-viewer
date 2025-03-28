@@ -1,15 +1,11 @@
-/* Reset و پایه‌های استایل */
-* {
+/* Base Styles */
+body {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
     color: #333;
-    background-color: #f5f5f5;
+    background-color: #f9f9f9;
 }
 
 header {
@@ -20,15 +16,17 @@ header {
 }
 
 nav {
-    margin-top: 1rem;
+    margin: 1rem 0;
 }
 
 nav a {
     color: white;
     text-decoration: none;
     margin: 0 0.5rem;
+    font-weight: 500;
 }
 
+/* Car List */
 .car-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -37,58 +35,165 @@ nav a {
 }
 
 .car-card {
-    background: white;
+    border: 1px solid #ddd;
     border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    padding: 1rem;
     transition: transform 0.3s ease;
 }
 
 .car-card:hover {
     transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
 .car-card img {
     width: 100%;
-    height: 200px;
+    height: 180px;
     object-fit: cover;
+    border-radius: 4px;
 }
 
-.car-card h2 {
-    padding: 1rem 1rem 0;
-    font-size: 1.2rem;
-}
-
-.car-card p {
-    padding: 0 1rem;
-    color: #666;
-}
-
-.actions {
-    padding: 1rem;
-    display: flex;
-    gap: 0.5rem;
-}
-
+/* Buttons */
 .btn {
     display: inline-block;
     padding: 0.5rem 1rem;
-    background: #3498db;
+    background-color: #3498db;
     color: white;
     text-decoration: none;
     border-radius: 4px;
+    margin-top: 0.5rem;
     text-align: center;
-    flex: 1;
 }
 
 .btn.youtube {
-    background: #e74c3c;
+    background-color: #e74c3c;
+}
+
+/* Loading State */
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: #666;
 }
 
 footer {
-    background: #2c3e50;
-    color: white;
     text-align: center;
     padding: 1rem;
+    background-color: #f8f9fa;
     margin-top: 2rem;
+}
+
+/* ===== Base Styles ===== */
+body {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    color: #333;
+    background-color: #f9f9f9;
+}
+
+header {
+    background-color: #2c3e50;
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+nav {
+    margin: 1rem 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 0.5rem;
+    font-weight: 500;
+}
+
+/* ===== Car Detail Page Specific ===== */
+.car-detail-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.car-image-container {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.car-image {
+    max-width: 80%;
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid #eee;
+}
+
+.car-specs {
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin: 2rem 0;
+}
+
+.car-specs h3 {
+    margin-top: 0;
+    color: #2c3e50;
+}
+
+.car-specs ul {
+    list-style: none;
+    padding: 0;
+}
+
+.car-specs li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.car-specs li:last-child {
+    border-bottom: none;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    display: inline-block;
+    padding: 0.7rem 1.5rem;
+    background-color: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #2980b9;
+}
+
+.btn.youtube {
+    background-color: #e74c3c;
+}
+
+.btn.youtube:hover {
+    background-color: #c0392b;
+}
+
+/* ===== Responsive Adjustments ===== */
+@media (max-width: 768px) {
+    .car-image {
+        max-width: 95%;
+        max-height: 50vh;
+    }
+    
+    .car-detail-container {
+        margin: 1rem auto;
+        padding: 0 0.5rem;
+    }
 }
