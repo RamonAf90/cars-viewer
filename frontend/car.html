@@ -4,38 +4,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Car Details</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
     <header>
         <h1>Car Details</h1>
         <nav>
-            <a href="/">Back to Home</a>
+            <a href="/cars" class="btn">&larr; Back to All Cars</a>
         </nav>
     </header>
 
-    <main class="car-details">
-        <img src="/images/toyota_corolla.jpg" alt="Car Image" id="car-image">
-        <h2 id="car-name">Toyota Corolla</h2>
-        
-        <div class="specs">
-            <p><strong>Year:</strong> <span id="car-year">2023</span></p>
-            <p><strong>Manufacturer:</strong> <span id="car-manufacturer">Toyota</span></p>
-            <p><strong>Category:</strong> <span id="car-category">Sedan</span></p>
-            
-            <h3>Specifications</h3>
-            <ul id="car-specs">
-                <li><strong>Engine:</strong> 1.8L Inline-4</li>
-                <li><strong>Horsepower:</strong> 139 HP</li>
-                <li><strong>Transmission:</strong> CVT</li>
-            </ul>
+    <main class="car-detail-container">
+        <div class="car-image-container">
+            <img id="car-image" class="car-image" src="" alt="Car Image">
         </div>
-
-        <a href="https://youtube.com/watch?v=..." class="btn youtube">Watch Video</a>
+        
+        <div id="car-info">
+            <h2 id="car-name">Loading Car Details...</h2>
+            <p><strong>Year:</strong> <span id="car-year"></span></p>
+            
+            <div class="car-specs">
+                <h3>Specifications</h3>
+                <ul id="car-specs"></ul>
+            </div>
+            
+            <a id="youtube-link" href="#" class="btn youtube" target="_blank">
+                Watch Video Review on YouTube
+            </a>
+        </div>
     </main>
 
-    <footer>
-        <p>© 2023 Car Tracker</p>
-    </footer>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const carId = window.location.pathname.split('/')[2];
+        const carImage = document.getElementById('car-image');
+        const carName = document.getElementById('car-name');
+        const carYear = document.getElementById('car-year');
+        const carSpecs = document.getElementById('car-specs');
+        const youtubeLink = document.getElementById('youtube-link');
+        
+        fetch(`/api/models/${carId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Car not found (404)');
+                }
+                return response.json();
+            })
+            .then(car => {
+                // Set image
+                carImage.src = `/images/${car.image}`;
+                carImage.alt = car.name;
+                
+                // Set basic info
+                carName.textContent = car.name;
+                carYear.textContent = car.year;
+                
+                // Set specifications
+                carSpecs.innerHTML = '';
+                for (const [key, value] of Object.entries(car.specifications)) {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${key}:</strong> ${value}`;
+                    carSpecs.appendChild(li);
+                }
+                
+                // Set YouTube link
+                youtubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(car.name + ' car review')}`;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                carName.textContent = 'Error: ' + error.message;
+                carName.style.color = '#e74c3c';
+            });
+    });
+    </script>
 </body>
 </html>
