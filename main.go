@@ -16,9 +16,14 @@ func main() {
 	startAPIServer()
 
 	// 2. Configure routes
-	http.Handle("/", http.FileServer(http.Dir("./frontend")))
+	http.Handle("/", loggingMiddleware(http.FileServer(http.Dir("./frontend"))))
 	http.Handle("/images/", http.StripPrefix("/images/",
 		http.FileServer(http.Dir(filepath.Join("api", "img")))))
+
+	// Frontend routes
+	http.HandleFunc("/model/", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, filepath.Join("frontend", "model.html"))
+	})
 
 	// API endpoints
 	http.HandleFunc("/api/models", handleAllModels)
@@ -98,4 +103,10 @@ func copyHeader(dst, src http.Header) {
 			dst.Add(k, v)
 		}
 	}
+}
+func loggingMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        log.Printf("Incoming request: %s %s", r.Method, r.URL.Path)
+        next.ServeHTTP(w, r)
+    })
 }
