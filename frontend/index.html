@@ -3,57 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Collection</title>
+    <title>Car Tracker</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
     <header>
-        <h1>Car Collection</h1>
+        <div class="header-content">
+            <h1>Welcome to Car Tracker</h1>
+            <p>Your ultimate car information resource</p>
+        </div>
         <nav>
-            <a href="/">Home</a> |
-            <a href="/cars">All Models</a>
+            <a href="/cars" class="nav-btn">View All Cars</a>
+            <a href="/categories" class="nav-btn">Browse Categories</a>
+            <a href="/manufacturers" class="nav-btn">Browse Manufacturers</a>
         </nav>
     </header>
-
-    <main>
-        <div class="car-list">
-            <!-- Will be populated by JavaScript -->
-            <div class="loading">Loading car models...</div>
-        </div>
+    
+    <main class="home-container">
+        <section class="hero">
+            <h2>Explore Our Car Collection</h2>
+            <p>Discover detailed information about various car models from around the world</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">Car Models</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">20+</span>
+                    <span class="stat-label">Manufacturers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">10</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer>
-        <p>&copy; 2023 Car Tracker</p>
+        <p>&copy; 2023 Car Tracker. All rights reserved.</p>
     </footer>
-
-    <script>
-    fetch('/api/models')
-        .then(response => response.json())
-        .then(data => {
-            const carList = document.querySelector('.car-list');
-            carList.innerHTML = '';
-            
-            data.forEach(car => {
-                const card = document.createElement('div');
-                card.className = 'car-card';
-                card.innerHTML = `
-                    <img src="/images/${car.image}" alt="${car.name}">
-                    <h2>${car.name}</h2>
-                    <p>Year: ${car.year}</p>
-                    <a href="/car/${car.id}" class="btn">View Details</a>
-                    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(car.name)}" 
-                       class="btn youtube" target="_blank">
-                        Watch Video
-                    </a>
-                `;
-                carList.appendChild(card);
-            });
-        })
-        .catch(error => {
-            document.querySelector('.loading').textContent = 
-                'Failed to load car data. Please try again later.';
-            console.error('Error:', error);
-        });
-    </script>
 </body>
 </html>

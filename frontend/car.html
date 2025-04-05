@@ -3,79 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Details</title>
+    <title>{{.Name}} Details</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
     <header>
-        <h1>Car Details</h1>
+        <div class="header-content">
+            <h1>{{.Name}}</h1>
+            <p>Detailed specifications and information</p>
+        </div>
         <nav>
-            <a href="/cars" class="btn">&larr; Back to All Cars</a>
+            <a href="/cars" class="nav-btn">← Back to All Cars</a>
         </nav>
     </header>
 
-    <main class="car-detail-container">
-        <div class="car-image-container">
-            <img id="car-image" class="car-image" src="" alt="Car Image">
+    <main class="detail-container">
+        <div class="detail-image">
+            <img src="/images/{{.Image}}" alt="{{.Name}}" 
+                 onerror="this.src='/static/placeholder.jpg'">
         </div>
         
-        <div id="car-info">
-            <h2 id="car-name">Loading Car Details...</h2>
-            <p><strong>Year:</strong> <span id="car-year"></span></p>
-            
-            <div class="car-specs">
-                <h3>Specifications</h3>
-                <ul id="car-specs"></ul>
+        <div class="detail-specs">
+            <div class="specs-header">
+                <h2>Specifications</h2>
+                <div class="car-year">{{.Year}} Model</div>
             </div>
             
-            <a id="youtube-link" href="#" class="btn youtube" target="_blank">
-                Watch Video Review on YouTube
-            </a>
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <span class="spec-label">Engine</span>
+                    <span class="spec-value">{{.Specifications.engine}}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Horsepower</span>
+                    <span class="spec-value">{{.Specifications.horsepower}}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Transmission</span>
+                    <span class="spec-value">{{.Specifications.transmission}}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Drivetrain</span>
+                    <span class="spec-value">{{.Specifications.drivetrain}}</span>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="https://www.youtube.com/results?search_query={{.Name}} review" 
+                   class="btn youtube-btn" target="_blank">
+                    Watch Video Review
+                </a>
+                <a href="/compare?carId={{.ID}}" class="btn compare-btn">
+                    Compare This Car
+                </a>
+            </div>
         </div>
     </main>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const carId = window.location.pathname.split('/')[2];
-        const carImage = document.getElementById('car-image');
-        const carName = document.getElementById('car-name');
-        const carYear = document.getElementById('car-year');
-        const carSpecs = document.getElementById('car-specs');
-        const youtubeLink = document.getElementById('youtube-link');
-        
-        fetch(`/api/models/${carId}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Car not found (404)');
-                }
-                return response.json();
-            })
-            .then(car => {
-                // Set image
-                carImage.src = `/images/${car.image}`;
-                carImage.alt = car.name;
-                
-                // Set basic info
-                carName.textContent = car.name;
-                carYear.textContent = car.year;
-                
-                // Set specifications
-                carSpecs.innerHTML = '';
-                for (const [key, value] of Object.entries(car.specifications)) {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<strong>${key}:</strong> ${value}`;
-                    carSpecs.appendChild(li);
-                }
-                
-                // Set YouTube link
-                youtubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(car.name + ' car review')}`;
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                carName.textContent = 'Error: ' + error.message;
-                carName.style.color = '#e74c3c';
-            });
-    });
-    </script>
 </body>
 </html>

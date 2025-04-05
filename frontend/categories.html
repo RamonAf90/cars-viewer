@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Categories</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Car Categories</h1>
+            <p>Browse cars by their category</p>
+        </div>
+        <nav>
+            <a href="/" class="nav-btn">Home</a>
+            <a href="/cars" class="nav-btn">All Cars</a>
+            <a href="/manufacturers" class="nav-btn">Manufacturers</a>
+        </nav>
+    </header>
+
+    <main class="grid-container">
+        {{range .}}
+        <div class="category-card">
+            <a href="/category/{{.ID}}">
+                <div class="category-icon">
+                    {{if eq .Name "SUV"}}🚙
+                    {{else if eq .Name "Sedan"}}🚗
+                    {{else if eq .Name "Truck"}}🚚
+                    {{else if eq .Name "Sports"}}🏎️
+                    {{else}}🚘{{end}}
+                </div>
+                <h3>{{.Name}}</h3>
+                <p>View all {{.Name}} models</p>
+            </a>
+        </div>
+        {{end}}
+    </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Cars</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Compare Cars</h1>
+            <p>Side-by-side comparison</p>
+        </div>
+        <nav>
+            <a href="/cars" class="nav-btn">← Back to All Cars</a>
+        </nav>
+    </header>
+
+    <main class="compare-container">
+        <div class="compare-header">
+            <div class="compare-options">
+                <a href="/cars" class="btn">Add Another Car</a>
+            </div>
+        </div>
+        
+        <div class="compare-grid">
+            <div class="compare-row header">
+                <div class="compare-label">Specification</div>
+                {{range .Cars}}
+                <div class="compare-car">
+                    <div class="compare-car-image">
+                        <img src="/images/{{.Image}}" alt="{{.Name}}">
+                    </div>
+                    <h3>{{.Name}}</h3>
+                </div>
+                {{end}}
+            </div>
+            
+            <div class="compare-row">
+                <div class="compare-label">Year</div>
+                {{range .Cars}}
+                <div class="compare-value">{{.Year}}</div>
+                {{end}}
+            </div>
+            
+            {{if .Cars}}
+            {{$firstCar := index .Cars 0}}
+            {{range $key, $value := $firstCar.Specifications}}
+            <div class="compare-row">
+                <div class="compare-label">{{$key}}</div>
+                {{range $car := $.Cars}}
+                <div class="compare-value">
+                    {{index $car.Specifications $key}}
+                </div>
+                {{end}}
+            </div>
+            {{end}}
+            {{end}}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Category.Name}} Cars</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>{{.Category.Name}} Models</h1>
+            <p>All cars in this category</p>
+        </div>
+        <nav>
+            <a href="/categories" class="nav-btn">← Back to Categories</a>
+        </nav>
+    </header>
+
+    <main class="grid-container">
+        {{if .Cars}}
+            {{range .Cars}}
+            <div class="card">
+                <div class="card-image">
+                    <img src="/images/{{.Image}}" alt="{{.Name}}" loading="lazy">
+                </div>
+                <div class="card-content">
+                    <h3>{{.Name}}</h3>
+                    <div class="car-meta">
+                        <span class="year">{{.Year}}</span>
+                    </div>
+                    <a href="/car/{{.ID}}" class="btn">View Details</a>
+                </div>
+            </div>
+            {{end}}
+        {{else}}
+            <div class="empty-state">
+                <p>No cars found in this category.</p>
+            </div>
+        {{end}}
+    </main>
+</body>
+</html>
