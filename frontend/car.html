@@ -49,12 +49,13 @@
             </div>
             
             <div class="actions">
+                <form action="/compare/add" method="POST">
+                    <input type="hidden" name="carId" value="{{.ID}}">
+                    <button type="submit" class="btn compare-btn">Compare This Car</button>
+                </form>
                 <a href="https://www.youtube.com/results?search_query={{.Name}} review" 
                    class="btn youtube-btn" target="_blank">
                     Watch Video Review
-                </a>
-                <a href="/compare?carId={{.ID}}" class="btn compare-btn">
-                    Compare This Car
                 </a>
             </div>
         </div>
