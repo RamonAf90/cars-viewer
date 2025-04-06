@@ -12,6 +12,8 @@ import (
 	"strings"
 	"text/template"
 	"bytes"
+	"strconv"
+	"encoding/base64"
 )
 
 type Car struct {
@@ -33,6 +35,10 @@ type Manufacturer struct {
 	Name         string `json:"name"`
 	Country      string `json:"country"`
 	FoundingYear int    `json:"foundingYear"`
+}
+
+type Comparison struct {
+    CarIDs []int `json:"carIds"`
 }
 
 var (
@@ -72,7 +78,9 @@ func main() {
 	http.HandleFunc("/category/", categoryHandler)
 	http.HandleFunc("/manufacturers", manufacturersHandler)
 	http.HandleFunc("/manufacturer/", manufacturerHandler)
-	http.HandleFunc("/compare", compareHandler)
+	http.HandleFunc("/compare", compareViewHandler)
+	http.HandleFunc("/compare/add", addToCompareHandler)
+	http.HandleFunc("/compare/remove", removeFromCompareHandler)
 
 	// Error handling
 	http.HandleFunc("/500", func(w http.ResponseWriter, r *http.Request) {
@@ -153,7 +161,7 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 	
 	// Remove any unexpected characters
 	body = bytes.TrimSpace(body)
-	body = bytes.TrimPrefix(body, []byte("\xef\xbb\xbf")) // Remove BOM if exists
+	body = bytes.TrimPrefix(body, []byte("\xef\xbb\xbf"))
 	
 	if err := json.Unmarshal(body, &cars); err != nil {
 		log.Printf("Error decoding cars: %v\nRaw data: %s", err, string(body))
@@ -351,31 +359,144 @@ func manufacturerHandler(w http.ResponseWriter, r *http.Request) {
     }
 }
 
-func compareHandler(w http.ResponseWriter, r *http.Request) {
-	carIDs := r.URL.Query()["carId"]
-	if len(carIDs) < 2 {
-		http.Error(w, "Select at least 2 cars to compare", http.StatusBadRequest)
-		return
-	}
+func addToCompareHandler(w http.ResponseWriter, r *http.Request) {
 
-	var cars []Car
-	for _, id := range carIDs {
-		resp, err := http.Get("http://localhost:3000/api/models/" + id)
-		if err != nil {
-			http.Error(w, "Failed to fetch car", http.StatusInternalServerError)
-			return
-		}
-		defer resp.Body.Close()
+	if r.Method != "POST" {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
 
-		var car Car
-		if err := json.NewDecoder(resp.Body).Decode(&car); err != nil {
-			http.Error(w, "Invalid car data", http.StatusInternalServerError)
-			return
-		}
-		cars = append(cars, car)
-	}
+    carID, err := strconv.Atoi(r.FormValue("carId"))
+    if err != nil {
+        http.Error(w, "Invalid Car ID", http.StatusBadRequest)
+        return
+    }
 
-	if err := templates.ExecuteTemplate(w, "compare.html", cars); err != nil {
-		http.Error(w, "Template error", http.StatusInternalServerError)
-	}
+    carIDs, _ := getComparisonCookie(r)
+    if carIDs == nil {
+        carIDs = []int{}
+    }
+
+    if !contains(carIDs, carID) {
+        carIDs = append(carIDs, carID)
+        setComparisonCookie(w, carIDs)
+    }
+
+    http.Redirect(w, r, "/compare", http.StatusSeeOther)
+}
+
+func removeFromCompareHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != "POST" {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
+
+    carID, err := strconv.Atoi(r.FormValue("carId"))
+    if err != nil {
+        http.Error(w, "Invalid Car ID", http.StatusBadRequest)
+        return
+    }
+
+    carIDs, err := getComparisonCookie(r)
+    if err != nil {
+        http.Redirect(w, r, "/compare", http.StatusSeeOther)
+        return
+    }
+
+    newCarIDs := []int{}
+    for _, id := range carIDs {
+        if id != carID {
+            newCarIDs = append(newCarIDs, id)
+        }
+    }
+
+    setComparisonCookie(w, newCarIDs)
+    http.Redirect(w, r, "/compare", http.StatusSeeOther)
+}
+
+func compareViewHandler(w http.ResponseWriter, r *http.Request) {
+
+	carIDs, _ := getComparisonCookie(r)
+    var cars []Car
+
+    if carIDs != nil {
+        
+        for _, id := range carIDs {
+            resp, err := http.Get(fmt.Sprintf("http://localhost:3000/api/models/%d", id))
+            if err != nil {
+                continue
+            }
+
+            var car Car
+            if err := json.NewDecoder(resp.Body).Decode(&car); err != nil {
+                resp.Body.Close()
+                continue
+            }
+            resp.Body.Close()
+            cars = append(cars, car)
+        }
+    }
+
+    data := struct {
+        Cars []Car
+    }{
+        Cars: cars,
+    }
+
+    if err := templates.ExecuteTemplate(w, "compare.html", data); err != nil {
+        http.Error(w, "Template error", http.StatusInternalServerError)
+    }
+}
+
+func contains(slice []int, item int) bool {
+    for _, a := range slice {
+        if a == item {
+            return true
+        }
+    }
+    return false
+}
+
+func removeFromSlice(slice []int, item int) []int {
+    for i, a := range slice {
+        if a == item {
+            return append(slice[:i], slice[i+1:]...)
+        }
+    }
+    return slice
+}
+
+func setComparisonCookie(w http.ResponseWriter, carIDs []int) {
+    jsonData, _ := json.Marshal(carIDs)
+    encodedValue := base64.URLEncoding.EncodeToString(jsonData)
+    
+    http.SetCookie(w, &http.Cookie{
+        Name:     "comparison",
+        Value:    encodedValue,
+        Path:     "/",
+        MaxAge:   86400, // 1 day
+        HttpOnly: true,
+        Secure:   false,  // Set to true if using HTTPS
+        SameSite: http.SameSiteLaxMode,
+    })
+}
+
+func getComparisonCookie(r *http.Request) ([]int, error) {
+    cookie, err := r.Cookie("comparison")
+    if err != nil {
+        return nil, err
+    }
+
+    decodedValue, err := base64.URLEncoding.DecodeString(cookie.Value)
+    if err != nil {
+        return nil, err
+    }
+
+    var carIDs []int
+    if err := json.Unmarshal(decodedValue, &carIDs); err != nil {
+        return nil, err
+    }
+
+    return carIDs, nil
 }
