@@ -41,6 +41,10 @@
     margin: 0.5rem 0 0;
     opacity: 0.9;
   }
+
+  .home1 {
+    text-align: center;
+  }
   
   nav {
     margin: 1.5rem 0;
@@ -393,3 +397,77 @@
       flex-direction: column;
     }
   }
+
+  /* استایل‌های صفحه مقایسه */
+.compare-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.compare-car {
+  position: relative;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.compare-car img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.car-specs {
+  margin-top: 1rem;
+}
+
+.car-specs p {
+  margin: 0.5rem 0;
+}
+
+.remove-form {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.remove-btn {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compare-actions {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.add-btn {
+  background: #2ecc71;
+  padding: 0.8rem 1.5rem;
+  font-size: 1.1rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+}
