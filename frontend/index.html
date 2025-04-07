@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Car Tracker</title>
-    <link rel="stylesheet" href="/static/styles.css?v=1.0">
+    <link rel="stylesheet" href="/static/styles.css?v=1.5">
 </head>
 <body>
     <header>
@@ -23,25 +23,23 @@
         <section class="hero">
             <h2 class="home1">Explore Our Car Collection</h2>
             <p class="home1">Discover detailed information about various car models from around the world</p>
-            <div class="stats">
-                <div class="stat-item">
-                    <span class="stat-number">100+</span>
-                    <span class="stat-label">Car Models</span>
+        </section>
+        {{if .LastSeenCars}}
+        <section class="last-seen">
+            <h3>Recently Viewed Cars</h3>
+            <div class="last-seen-grid">
+                {{range .LastSeenCars}}
+                <div class="last-seen-card">
+                    <a href="/car/{{.ID}}">
+                        <img src="/images/{{.Image}}" alt="{{.Name}}">
+                        <h4>{{.Name}}</h4>
+                        <p>{{.Year}}</p>
+                    </a>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-number">20+</span>
-                    <span class="stat-label">Manufacturers</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number">10</span>
-                    <span class="stat-label">Categories</span>
-                </div>
+                {{end}}
             </div>
         </section>
+        {{end}}
     </main>
-
-    <footer>
-        <p>&copy; 2023 Car Tracker. All rights reserved.</p>
-    </footer>
 </body>
 </html>
