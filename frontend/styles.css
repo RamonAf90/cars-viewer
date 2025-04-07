@@ -16,6 +16,11 @@
     padding: 0;
     color: var(--dark-color);
     background-color: var(--light-color);
+    background-image: url('bg.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
   }
   
   /* Header Styles */
@@ -44,6 +49,7 @@
 
   .home1 {
     text-align: center;
+    color : var(--light-color);
   }
   
   nav {
@@ -65,6 +71,14 @@
   .nav-btn:hover, .btn:hover {
     background-color: #2980b9;
     transform: translateY(-2px);
+  }
+
+  footer {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+    margin-top: 3rem;
   }
   
   /* Grid Layout */
@@ -210,7 +224,7 @@
   }
   
   .youtube-btn {
-    background-color: var(--accent-color);
+    background-color: #783ce7;
   }
   
   .youtube-btn:hover {
@@ -219,17 +233,23 @@
   
   .compare-btn {
     background-color: #2ecc71;
+    padding: 1rem 1.5rem;
+    border: 0px;
+    font-size: 1rem;
   }
   
   .compare-btn:hover {
-    background-color: #27ae60;
+    background-color: #0bd4ca;
   }
   
   /* Category/Manufacturer Cards */
   .category-card, .manufacturer-card {
+    background: white;
     text-align: center;
     padding: 1.5rem;
     transition: all 0.3s ease;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px var(--shadow-color);
   }
   
   .category-card a, .manufacturer-card a {
@@ -256,9 +276,7 @@
     font-size: 1.5rem;
   }
   
-  .logo-toyota { background: #eb0a1e; }
-  .logo-bmw { background: #0066b1; }
-  .logo-mercedes { background: #000000; }
+
   
   .manufacturer-info {
     margin-top: 0.5rem;
@@ -287,7 +305,6 @@
     grid-template-columns: 200px repeat(auto-fit, minmax(250px, 1fr));
     gap: 1px;
     background: var(--border-color);
-    border: 1px solid var(--border-color);
     border-radius: 8px;
     overflow: hidden;
   }
@@ -470,4 +487,77 @@
   text-align: center;
   padding: 2rem;
   color: #666;
+}
+
+/* استایل بخش آخرین خودروهای مشاهده شده */
+.last-seen {
+  margin-top: 3rem;
+  padding: 0 1rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.last-seen h3 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #2c3e50;
+  position: relative;
+}
+
+.last-seen h3::after {
+  content: "";
+  display: block;
+  width: 100px;
+  height: 3px;
+  background: #3498db;
+  margin: 0.5rem auto 0;
+}
+
+.last-seen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+}
+
+.last-seen-card {
+  background: white;
+  text-align: center;
+  width: 100%;
+  max-width: 220px;
+  transition: transform 0.3s ease;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.last-seen-card:hover {
+  transform: translateY(-5px);
+}
+
+.last-seen-card a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.last-seen-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.last-seen-card h4 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.last-seen-card p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
 }
