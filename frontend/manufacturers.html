@@ -24,9 +24,9 @@
         <div class="manufacturer-card">
             <a href="/manufacturer/{{.ID}}">
                 <div class="manufacturer-logo">
-                    {{if eq .Name "Toyota"}}<span class="logo-toyota">T</span>
-                    {{else if eq .Name "BMW"}}<span class="logo-bmw">BMW</span>
-                    {{else if eq .Name "Mercedes-Benz"}}<span class="logo-mercedes">MB</span>
+                    {{if eq .Name "Toyota"}}<span class="logo-default">T</span>
+                    {{else if eq .Name "BMW"}}<span class="logo-default">BMW</span>
+                    {{else if eq .Name "Mercedes-Benz"}}<span class="logo-default">MB</span>
                     {{else}}<span class="logo-default">{{slice .Name 0 1}}</span>{{end}}
                 </div>
                 <h3>{{.Name}}</h3>

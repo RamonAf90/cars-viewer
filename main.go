@@ -433,22 +433,19 @@ func compareViewHandler(w http.ResponseWriter, r *http.Request) {
 	carIDs, _ := getComparisonCookie(r)
     var cars []Car
 
-    if carIDs != nil {
-        
-        for _, id := range carIDs {
-            resp, err := http.Get(fmt.Sprintf("http://localhost:3000/api/models/%d", id))
-            if err != nil {
-                continue
-            }
-
-            var car Car
-            if err := json.NewDecoder(resp.Body).Decode(&car); err != nil {
-                resp.Body.Close()
-                continue
-            }
-            resp.Body.Close()
-            cars = append(cars, car)
+    for _, id := range carIDs {
+        resp, err := http.Get(fmt.Sprintf("http://localhost:3000/api/models/%d", id))
+        if err != nil {
+            continue
         }
+
+        var car Car
+        if err := json.NewDecoder(resp.Body).Decode(&car); err != nil {
+            resp.Body.Close()
+            continue
+        }
+        resp.Body.Close()
+        cars = append(cars, car)
     }
 
     data := struct {
@@ -471,14 +468,14 @@ func contains(slice []int, item int) bool {
     return false
 }
 
-func removeFromSlice(slice []int, item int) []int {
+/* func removeFromSlice(slice []int, item int) []int {
     for i, a := range slice {
         if a == item {
             return append(slice[:i], slice[i+1:]...)
         }
     }
     return slice
-}
+} */
 
 func setComparisonCookie(w http.ResponseWriter, carIDs []int) {
     jsonData, _ := json.Marshal(carIDs)
