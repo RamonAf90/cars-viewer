@@ -1,19 +1,12 @@
 package main
 
 import (
-	"encoding/json"
-	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"text/template"
-	"bytes"
-	"strconv"
-	"encoding/base64"
 )
 
 type Car struct {
@@ -108,7 +101,7 @@ func startAPIServer() {
 		}
 	}()
 }
-//API Handlers
+/* //API Handlers
 func proxyRequest(w http.ResponseWriter, targetURL string) {
 	resp, err := http.Get(targetURL)
 	if err != nil {
@@ -140,8 +133,8 @@ func getAllCategories(w http.ResponseWriter, r *http.Request) {
 func getAllManufacturers(w http.ResponseWriter, r *http.Request) {
 	proxyRequest(w, "http://localhost:3000/api/manufacturers")
 }
-
-//frontend Handlers
+ */
+/* //frontend Handlers
 func homeHandler(w http.ResponseWriter, r *http.Request) {
     lastSeenCars := getLastSeenCars(r)
     
@@ -370,9 +363,9 @@ func manufacturerHandler(w http.ResponseWriter, r *http.Request) {
     if err := templates.ExecuteTemplate(w, "manufacturer.html", data); err != nil {
         http.Error(w, "Template error", http.StatusInternalServerError)
     }
-}
+} */
 
-func addToCompareHandler(w http.ResponseWriter, r *http.Request) {
+/* func addToCompareHandler(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != "POST" {
         http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -426,9 +419,9 @@ func removeFromCompareHandler(w http.ResponseWriter, r *http.Request) {
 
     setComparisonCookie(w, newCarIDs)
     http.Redirect(w, r, "/compare", http.StatusSeeOther)
-}
+} */
 
-func compareViewHandler(w http.ResponseWriter, r *http.Request) {
+/* func compareViewHandler(w http.ResponseWriter, r *http.Request) {
 
 	carIDs, _ := getComparisonCookie(r)
     var cars []Car
@@ -457,9 +450,9 @@ func compareViewHandler(w http.ResponseWriter, r *http.Request) {
     if err := templates.ExecuteTemplate(w, "compare.html", data); err != nil {
         http.Error(w, "Template error", http.StatusInternalServerError)
     }
-}
+} */
 
-func contains(slice []int, item int) bool {
+/* func contains(slice []int, item int) bool {
     for _, a := range slice {
         if a == item {
             return true
@@ -467,15 +460,6 @@ func contains(slice []int, item int) bool {
     }
     return false
 }
-
-/* func removeFromSlice(slice []int, item int) []int {
-    for i, a := range slice {
-        if a == item {
-            return append(slice[:i], slice[i+1:]...)
-        }
-    }
-    return slice
-} */
 
 func setComparisonCookie(w http.ResponseWriter, carIDs []int) {
     jsonData, _ := json.Marshal(carIDs)
@@ -510,10 +494,10 @@ func getComparisonCookie(r *http.Request) ([]int, error) {
 
     return carIDs, nil
 }
+ */
 
-// تابع برای ذخیره آخرین خودروهای مشاهده شده
-func setLastSeenCars(w http.ResponseWriter, r *http.Request, carID int) {
-    // دریافت لیست فعلی
+/* func setLastSeenCars(w http.ResponseWriter, r *http.Request, carID int) {
+    
     var lastSeen []int
     if cookie, err := r.Cookie("last_seen"); err == nil {
         if err := json.Unmarshal([]byte(cookie.Value), &lastSeen); err != nil {
@@ -521,7 +505,6 @@ func setLastSeenCars(w http.ResponseWriter, r *http.Request, carID int) {
         }
     }
 
-    // اضافه کردن خودرو جدید (جلوگیری از تکراری)
     newLastSeen := []int{carID}
     for _, id := range lastSeen {
         if id != carID {
@@ -529,12 +512,10 @@ func setLastSeenCars(w http.ResponseWriter, r *http.Request, carID int) {
         }
     }
 
-    // محدود کردن به 3 مورد
     if len(newLastSeen) > 3 {
         newLastSeen = newLastSeen[:3]
     }
 
-    // ذخیره در کوکی
     jsonData, err := json.Marshal(newLastSeen)
     if err != nil {
         log.Printf("Error marshaling last_seen data: %v", err)
@@ -550,7 +531,6 @@ func setLastSeenCars(w http.ResponseWriter, r *http.Request, carID int) {
     log.Printf("Updated last_seen cookie: %v", newLastSeen)
 }
 
-// تابع برای دریافت آخرین خودروهای مشاهده شده
 func getLastSeenCars(r *http.Request) []Car {
     cookie, err := r.Cookie("last_seen")
     if err != nil {
@@ -583,4 +563,4 @@ func getLastSeenCars(r *http.Request) []Car {
     }
     log.Printf("Loaded %d last seen cars", len(cars))
     return cars
-}
+} */
