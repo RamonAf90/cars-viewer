@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Not Found | Car Tracker</title>
+    <link rel="stylesheet" href="/static/styles.css?v=2.0">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Car Not Found</h1>
+        </div>
+        <nav>
+            <a href="/cars" class="nav-btn">View All Cars</a>
+            <a href="/categories" class="nav-btn">Browse Categories</a>
+            <a href="/manufacturers" class="nav-btn">Browse Manufacturers</a>
+        </nav>
+    </header>
+    
+    <main class="home-container">
+        <section class="hero error-hero">
+            <h2 class="not">{{.Title}}</h2>
+            <p class="not">{{.Description}}</p>
+            <div class="error-actions">
+                <a href="/" class="error-btn">Return to Home</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
