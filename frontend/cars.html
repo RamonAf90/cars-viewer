@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Cars</title>
-    <link rel="stylesheet" href="/static/styles.css?v=1.9">
+    <title>{{if .SearchQuery}}{{.SearchQuery}} | {{end}}All Cars</title>
+    <link rel="stylesheet" href="/static/styles.css?v=2.3">
 </head>
 <body>
     <header>
@@ -19,27 +19,54 @@
         </nav>
     </header>
 
-    <main class="grid-container">
-        {{if .Cars}}
-            {{range .Cars}}
-            <div class="card">
-                <div class="card-image">
-                    <img src="/images/{{.Image}}" alt="{{.Name}}" loading="lazy">
-                </div>
-                <div class="card-content">
-                    <h3>{{.Name}}</h3>
-                    <div class="car-meta">
-                        <span class="year">{{.Year}}</span>
+    <main>
+        <!-- search -->
+        <section class="search-section">
+            <form action="/cars" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Search by name, year, brand or category..." 
+                       value="{{.SearchQuery}}" class="search-input">
+                <button type="submit" class="search-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                    </svg>
+                    Search
+                </button>
+                {{if .SearchQuery}}
+                    <a href="/cars" class="clear-search">Clear</a>
+                {{end}}
+            </form>
+        </section>
+
+        <!-- search results -->
+        <div class="grid-container">
+            {{if .HasResults}}
+                {{range .Cars}}
+                <div class="card">
+                    <div class="card-image">
+                        <img src="/images/{{.Car.Image}}" alt="{{.Car.Name}}" loading="lazy">
                     </div>
-                    <a href="/car/{{.ID}}" class="btn">View Details</a>
+                    <div class="card-content">
+                        <h3>{{.Car.Name}}</h3>
+                        <div class="car-meta">
+                            <span class="year">{{.Car.Year}}</span>
+                            <span class="manufacturer">{{.Manufacturer.Name}}</span>
+                            <span class="category">{{.Category.Name}}</span>
+                        </div>
+                        <a href="/car/{{.Car.ID}}" class="btn">View Details</a>
+                    </div>
                 </div>
-            </div>
+                {{end}}
+            {{else}}
+                <div class="empty-state">
+                    {{if .SearchQuery}}
+                        <p>No cars found matching "{{.SearchQuery}}".</p>
+                        <a href="/cars" class="btn">Show All Cars</a>
+                    {{else}}
+                        <p>No cars available at the moment.</p>
+                    {{end}}
+                </div>
             {{end}}
-        {{else}}
-            <div class="empty-state">
-                <p>No cars found. Please check back later.</p>
-            </div>
-        {{end}}
+        </div>
     </main>
 </body>
-</html>   
+</html>
