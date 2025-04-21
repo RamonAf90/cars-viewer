@@ -30,7 +30,6 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 func carsHandler(w http.ResponseWriter, r *http.Request) {
     searchQuery := r.URL.Query().Get("q")
     
-    // دریافت اطلاعات خودروها
     carsResp, err := http.Get("http://localhost:3000/api/models")
     if err != nil {
         log.Printf("Error fetching cars: %v", err)
@@ -52,7 +51,6 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    // دریافت اطلاعات manufacturers
     manResp, err := http.Get("http://localhost:3000/api/manufacturers")
     if err != nil {
         log.Printf("Error fetching manufacturers: %v", err)
@@ -74,7 +72,6 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    // دریافت اطلاعات categories
     catResp, err := http.Get("http://localhost:3000/api/categories")
     if err != nil {
         log.Printf("Error fetching categories: %v", err)
@@ -96,7 +93,7 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    // ایجاد مپ برای جستجوی سریع
+    // Create maps for manufacturers and categories
     manMap := make(map[int]Manufacturer)
     for _, m := range manufacturers {
         manMap[m.ID] = m
@@ -107,7 +104,6 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         catMap[c.ID] = c
     }
 
-    // فیلتر خودروها
     var filteredCars []Car
     if searchQuery != "" {
         query := strings.ToLower(searchQuery)
@@ -115,11 +111,9 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
             manufacturer := manMap[car.ManufacturerID]
             category := catMap[car.CategoryID]
             
-            // تبدیل فیلدهای عددی به رشته برای جستجو
             yearStr := strconv.Itoa(car.Year)
             foundingYearStr := strconv.Itoa(manufacturer.FoundingYear)
             
-            // جستجو در تمام فیلدهای مرتبط
             if strings.Contains(strings.ToLower(car.Name), query) ||
                strings.Contains(yearStr, query) ||
                strings.Contains(strings.ToLower(manufacturer.Name), query) ||
@@ -133,7 +127,6 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         filteredCars = allCars
     }
 
-    // آماده کردن داده برای نمایش
     enhancedCars := make([]struct {
         Car          Car
         Manufacturer Manufacturer
@@ -171,38 +164,6 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
         renderNotFoundPage(w, r, "Failed to display cars page")
     }
 }
-
-/* func carsHandler(w http.ResponseWriter, r *http.Request) {
-	resp, err := http.Get("http://localhost:3000/api/models")
-	if err != nil {
-		http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
-		return
-	}
-	defer resp.Body.Close()
-
-	var cars []Car
-	body, _ := io.ReadAll(resp.Body)
-	
-	// Remove any unexpected characters
-	body = bytes.TrimSpace(body)
-	body = bytes.TrimPrefix(body, []byte("\xef\xbb\xbf"))
-	
-	if err := json.Unmarshal(body, &cars); err != nil {
-		log.Printf("Error decoding cars: %v\nRaw data: %s", err, string(body))
-		http.Error(w, "Invalid car data", http.StatusInternalServerError)
-		return
-	}
-
-	data := struct {
-		Cars []Car
-	}{
-		Cars: cars,
-	}
-
-	if err := templates.ExecuteTemplate(w, "cars.html", data); err != nil {
-		http.Error(w, "Template error", http.StatusInternalServerError)
-	}
-} */
 
 func carHandler(w http.ResponseWriter, r *http.Request) {
     id := strings.TrimPrefix(r.URL.Path, "/car/")

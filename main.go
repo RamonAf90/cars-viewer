@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"text/template"
+	"strings"
 )
 
 type Car struct {
@@ -38,50 +39,85 @@ var (
 	templates *template.Template
 )
 
-func main() {
+ func main() {
+    // 1. Initialize templates
+    var err error
+    templates, err = template.ParseGlob("frontend/*.html")
+    if err != nil {
+        log.Fatalf("Failed to parse templates: %v", err)
+    }
 
-	//  1. Initialize templates
-	var err error
-	templates, err = template.ParseGlob("frontend/*.html")
-	if err != nil {
-		log.Fatalf("Failed to parse templates: %v", err)
-	}
+    // 2. Start API server
+    startAPIServer()
 
-	// 2. Start API server
-	startAPIServer()
+    // 3. Create main router
+    mux := http.NewServeMux()
 
-	// 3. Setup routes
-	http.Handle("/static/", http.StripPrefix("/static/", 
-		http.FileServer(http.Dir("./frontend"))))
-	http.Handle("/images/", http.StripPrefix("/images/",
-		http.FileServer(http.Dir(filepath.Join("api", "img")))))
+    // Static files
+    mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./frontend"))))
+    mux.Handle("/images/", http.StripPrefix("/images/", http.FileServer(http.Dir(filepath.Join("api", "img")))))
 
-	// 4. API endpoints
-	http.HandleFunc("/api/models", getAllModels)
-	http.HandleFunc("/api/models/", getModelByID)
-	http.HandleFunc("/api/categories", getAllCategories)
-	http.HandleFunc("/api/manufacturers", getAllManufacturers)
-	
-	
-	// 5. Frontend routes
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/cars", carsHandler)
-	http.HandleFunc("/car/", carHandler)
-	http.HandleFunc("/categories", categoriesHandler)
-	http.HandleFunc("/category/", categoryHandler)
-	http.HandleFunc("/manufacturers", manufacturersHandler)
-	http.HandleFunc("/manufacturer/", manufacturerHandler)
-	http.HandleFunc("/compare", compareViewHandler)
-	http.HandleFunc("/compare/add", addToCompareHandler)
-	http.HandleFunc("/compare/remove", removeFromCompareHandler)
+    // API endpoints
+    mux.HandleFunc("/api/models", getAllModels)
+    mux.HandleFunc("/api/models/", getModelByID)
+    mux.HandleFunc("/api/categories", getAllCategories)
+    mux.HandleFunc("/api/manufacturers", getAllManufacturers)
+    
+    // Frontend routes
+    mux.HandleFunc("/cars", carsHandler)
+    mux.HandleFunc("/car/", carHandler)
+    mux.HandleFunc("/categories", categoriesHandler)
+    mux.HandleFunc("/category/", categoryHandler)
+    mux.HandleFunc("/manufacturers", manufacturersHandler)
+    mux.HandleFunc("/manufacturer/", manufacturerHandler)
+    mux.HandleFunc("/compare", compareViewHandler)
+    mux.HandleFunc("/compare/add", addToCompareHandler)
+    mux.HandleFunc("/compare/remove", removeFromCompareHandler)
 
-	// Error handling
-	http.HandleFunc("/500", func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-	})
+    // Home handler with catch-all for 404
+    mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+        // List of all valid routes
+        validRoutes := map[string]bool{
+            "/":              true,
+            "/cars":          true,
+            "/categories":    true,
+            "/manufacturers": true,
+            "/compare":       true,
+        }
 
-	log.Println("Server running on port 8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+        // Check if path is valid
+        if r.URL.Path != "/" {
+            // Check if it's a prefixed route
+            isPrefixedRoute := strings.HasPrefix(r.URL.Path, "/car/") ||
+                strings.HasPrefix(r.URL.Path, "/category/") ||
+                strings.HasPrefix(r.URL.Path, "/manufacturer/") ||
+                strings.HasPrefix(r.URL.Path, "/static/") ||
+                strings.HasPrefix(r.URL.Path, "/images/") ||
+                strings.HasPrefix(r.URL.Path, "/api/")
+
+            if !isPrefixedRoute && !validRoutes[r.URL.Path] {
+                renderNotFoundPage(w, r, "404 - Page Not Found\nThe page you're looking for doesn't exist.")
+                return
+            }
+        }
+        
+        // If it's a valid route, call the appropriate handler
+        switch r.URL.Path {
+        case "/":
+            homeHandler(w, r)
+        default:
+            // This should theoretically never be reached
+            renderNotFoundPage(w, r, "404 - Page Not Found\nInvalid request path.")
+        }
+    })
+
+    // Error handling
+    mux.HandleFunc("/500", func(w http.ResponseWriter, r *http.Request) {
+        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+    })
+
+    log.Println("Server running on port 8080")
+    log.Fatal(http.ListenAndServe(":8080", mux))
 }
 
 func startAPIServer() {
