@@ -39,7 +39,7 @@ var (
 	templates *template.Template
 )
 
- func main() {
+func main() {
     // 1. Initialize templates
     var err error
     templates, err = template.ParseGlob("frontend/*.html")
